@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="960" height="560" fill="#f7f9fc"/>
+  <text x="20" y="34" font-size="22" font-weight="700" fill="#0b2545">Event Operations Portal — ER Diagram (MySQL / InnoDB)</text>
+  <text x="20" y="56" font-size="13" fill="#555">One-to-many relationships (crow's foot). PK ⚿  •  FK ➜  •  UK (unique) ★</text>
+
+  <!-- VENUE -->
+  <g>
+    <rect x="30" y="90" width="220" height="150" rx="8" fill="#ffffff" stroke="#134074" stroke-width="2"/>
+    <rect x="30" y="90" width="220" height="28" rx="8" fill="#134074"/>
+    <text x="42" y="110" font-size="15" font-weight="700" fill="#fff">VENUE</text>
+    <text x="42" y="138" font-size="12">⚿ venue_id (PK, AI)</text>
+    <text x="42" y="158" font-size="12">★ venue_code (UK)</text>
+    <text x="42" y="178" font-size="12">  venue_name (NN)</text>
+    <text x="42" y="198" font-size="12">  city</text>
+    <text x="42" y="218" font-size="12">  capacity (NN &gt; 0)</text>
+    <text x="42" y="238" font-size="12">  facilities</text>
+  </g>
+
+  <!-- SPEAKER -->
+  <g>
+    <rect x="30" y="360" width="220" height="140" rx="8" fill="#ffffff" stroke="#134074" stroke-width="2"/>
+    <rect x="30" y="360" width="220" height="28" rx="8" fill="#134074"/>
+    <text x="42" y="380" font-size="15" font-weight="700" fill="#fff">SPEAKER</text>
+    <text x="42" y="408" font-size="12">⚿ speaker_id (PK, AI)</text>
+    <text x="42" y="428" font-size="12">★ email (UK)</text>
+    <text x="42" y="448" font-size="12">  speaker_name (NN)</text>
+    <text x="42" y="468" font-size="12">  organisation</text>
+    <text x="42" y="488" font-size="12">  expertise, phone</text>
+  </g>
+
+  <!-- EVENT -->
+  <g>
+    <rect x="370" y="90" width="230" height="170" rx="8" fill="#ffffff" stroke="#134074" stroke-width="2"/>
+    <rect x="370" y="90" width="230" height="28" rx="8" fill="#134074"/>
+    <text x="382" y="110" font-size="15" font-weight="700" fill="#fff">EVENT</text>
+    <text x="382" y="138" font-size="12">⚿ event_id (PK, AI)</text>
+    <text x="382" y="158" font-size="12">★ event_code (UK)</text>
+    <text x="382" y="178" font-size="12">  event_name (NN)</text>
+    <text x="382" y="198" font-size="12">  start_date / end_date (NN)</text>
+    <text x="382" y="218" font-size="12">  event_status (NN)</text>
+    <text x="382" y="238" font-size="12">  event_capacity (NN &gt; 0)</text>
+  </g>
+
+  <!-- SESSION -->
+  <g>
+    <rect x="370" y="320" width="250" height="200" rx="8" fill="#fffbe9" stroke="#e87722" stroke-width="2"/>
+    <rect x="370" y="320" width="250" height="28" rx="8" fill="#e87722"/>
+    <text x="382" y="340" font-size="15" font-weight="700" fill="#fff">SESSION (join)</text>
+    <text x="382" y="368" font-size="12">⚿ session_id (PK, AI)</text>
+    <text x="382" y="388" font-size="12">➜ event_id (FK)</text>
+    <text x="382" y="408" font-size="12">➜ venue_id (FK)</text>
+    <text x="382" y="428" font-size="12">➜ speaker_id (FK)</text>
+    <text x="382" y="448" font-size="12">  session_title (NN)</text>
+    <text x="382" y="468" font-size="12">  start_date_time (NN)</text>
+    <text x="382" y="488" font-size="12">  end_date_time (NN)</text>
+    <text x="382" y="508" font-size="12">  session_capacity (NN)</text>
+  </g>
+
+  <!-- REGISTRATION -->
+  <g>
+    <rect x="700" y="120" width="230" height="170" rx="8" fill="#ffffff" stroke="#134074" stroke-width="2"/>
+    <rect x="700" y="120" width="230" height="28" rx="8" fill="#134074"/>
+    <text x="712" y="140" font-size="15" font-weight="700" fill="#fff">REGISTRATION</text>
+    <text x="712" y="168" font-size="12">⚿ registration_id (PK, AI)</text>
+    <text x="712" y="188" font-size="12">➜ event_id (FK)</text>
+    <text x="712" y="208" font-size="12">  attendee_name (NN)</text>
+    <text x="712" y="228" font-size="12">  attendee_email</text>
+    <text x="712" y="248" font-size="12">  registration_status (NN)</text>
+    <text x="712" y="268" font-size="12">  session_selection</text>
+    <text x="712" y="288" font-size="12">  registration_date</text>
+  </g>
+
+  <!-- Relationships -->
+  <g stroke="#e87722" stroke-width="2" fill="none">
+    <!-- event 1-* session -->
+    <path d="M500 260 C 520 290, 495 300, 495 320"/>
+    <path d="M495 320 l 8 -8 m -8 8 l -8 -8"/>
+    <!-- venue 1-* session -->
+    <path d="M150 240 C 250 290, 300 300, 370 360"/>
+    <path d="M370 360 l 8 -8 m -8 8 l -8 -8"/>
+    <!-- speaker 1-* session -->
+    <path d="M250 360 C 300 360, 320 360, 370 470"/>
+    <path d="M370 470 l 8 -8 m -8 8 l -8 -8"/>
+    <!-- event 1-* registration -->
+    <path d="M600 190 C 660 195, 690 195, 700 200"/>
+    <path d="M700 200 l -8 -6 m 8 6 l -8 6"/>
+  </g>
+
+  <g font-size="11" fill="#e87722" font-weight="700">
+    <text x="470" y="295">1 : *</text>
+    <text x="300" y="320">1 : *</text>
+    <text x="305" y="420">1 : *</text>
+    <text x="650" y="190">1 : *</text>
+  </g>
+</svg>

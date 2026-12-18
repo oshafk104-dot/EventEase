@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "Event Operations Portal",
+    "description": "REST API collection for the LNT Construction Event Operations Portal (Spring Boot + MySQL). Base URL http://localhost:8080/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080/api" }],
+  "item": [
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "GET summary", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" } }
+      ]
+    },
+    {
+      "name": "Venues",
+      "item": [
+        { "name": "GET all", "request": { "method": "GET", "url": "{{baseUrl}}/venues" } },
+        { "name": "GET by id", "request": { "method": "GET", "url": "{{baseUrl}}/venues/1" } },
+        { "name": "GET search", "request": { "method": "GET", "url": "{{baseUrl}}/venues?city=Bengaluru" } },
+        { "name": "POST create", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/venues", "body": { "mode": "raw", "raw": "{\n  \"venueCode\": \"HALL-C\",\n  \"venueName\": \"Conference Hall C\",\n  \"address\": \"LNT Campus\",\n  \"city\": \"Bengaluru\",\n  \"capacity\": 120,\n  \"facilities\": \"AV,WiFi\"\n}" } } },
+        { "name": "PUT update", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/venues/1", "body": { "mode": "raw", "raw": "{\n  \"venueCode\": \"HALL-A\",\n  \"venueName\": \"Main Hall A (Renamed)\",\n  \"city\": \"Bengaluru\",\n  \"capacity\": 220,\n  \"facilities\": \"Projector,WiFi\"\n}" } } },
+        { "name": "DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/venues/2" } }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        { "name": "GET all", "request": { "method": "GET", "url": "{{baseUrl}}/events" } },
+        { "name": "GET by id", "request": { "method": "GET", "url": "{{baseUrl}}/events/1" } },
+        { "name": "GET search", "request": { "method": "GET", "url": "{{baseUrl}}/events?status=PUBLISHED" } },
+        { "name": "POST create", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/events", "body": { "mode": "raw", "raw": "{\n  \"eventCode\": \"WS-2026\",\n  \"eventName\": \"Safety Workshop 2026\",\n  \"eventType\": \"Workshop\",\n  \"startDate\": \"2026-12-15\",\n  \"endDate\": \"2026-12-15\",\n  \"description\": \"Internal safety workshop\",\n  \"eventStatus\": \"DRAFT\",\n  \"eventCapacity\": 50\n}" } } },
+        { "name": "PUT update", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/events/1", "body": { "mode": "raw", "raw": "{\n  \"eventCode\": \"CONF-2026\",\n  \"eventName\": \"LNT Tech Conference 2026\",\n  \"eventType\": \"Conference\",\n  \"startDate\": \"2026-12-10\",\n  \"endDate\": \"2026-12-12\",\n  \"description\": \"Annual internal tech conf\",\n  \"eventStatus\": \"PUBLISHED\",\n  \"eventCapacity\": 5\n}" } } },
+        { "name": "DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/events/1" } }
+      ]
+    },
+    {
+      "name": "Speakers",
+      "item": [
+        { "name": "GET all", "request": { "method": "GET", "url": "{{baseUrl}}/speakers" } },
+        { "name": "POST create", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/speakers", "body": { "mode": "raw", "raw": "{\n  \"speakerName\": \"Mr. Rajesh Kumar\",\n  \"organisation\": \"LNT Construction\",\n  \"email\": \"rajesh.kumar@lnt.example\",\n  \"phone\": \"+91-90000-20002\",\n  \"expertise\": \"Structural Engineering\"\n}" } } },
+        { "name": "PUT update", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/speakers/1", "body": { "mode": "raw", "raw": "{\n  \"speakerName\": \"Dr. Anita Rao\",\n  \"organisation\": \"LNT Construction\",\n  \"email\": \"anita.rao@lnt.example\",\n  \"expertise\": \"AI & ML\"\n}" } } },
+        { "name": "DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/speakers/1" } }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        { "name": "GET all", "request": { "method": "GET", "url": "{{baseUrl}}/sessions" } },
+        { "name": "GET by event", "request": { "method": "GET", "url": "{{baseUrl}}/sessions?eventId=1" } },
+        { "name": "POST create (valid)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/sessions", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"venueId\": 1,\n  \"speakerId\": 1,\n  \"sessionTitle\": \"Keynote\",\n  \"startDateTime\": \"2026-12-10T09:00:00\",\n  \"endDateTime\": \"2026-12-10T10:00:00\",\n  \"sessionCapacity\": 50\n}" } } },
+        { "name": "POST overlap VENUE (expect 409)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/sessions", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"venueId\": 1,\n  \"speakerId\": 1,\n  \"sessionTitle\": \"Clash Venue\",\n  \"startDateTime\": \"2026-12-10T09:30:00\",\n  \"endDateTime\": \"2026-12-10T10:30:00\",\n  \"sessionCapacity\": 30\n}" } } },
+        { "name": "POST overlap SPEAKER (expect 409)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/sessions", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"venueId\": 2,\n  \"speakerId\": 1,\n  \"sessionTitle\": \"Clash Speaker\",\n  \"startDateTime\": \"2026-12-10T09:30:00\",\n  \"endDateTime\": \"2026-12-10T10:30:00\",\n  \"sessionCapacity\": 30\n}" } } },
+        { "name": "PUT update", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/sessions/1", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"venueId\": 1,\n  \"speakerId\": 1,\n  \"sessionTitle\": \"Keynote (Updated)\",\n  \"startDateTime\": \"2026-12-10T09:00:00\",\n  \"endDateTime\": \"2026-12-10T10:00:00\",\n  \"sessionCapacity\": 60\n}" } } },
+        { "name": "DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/sessions/2" } }
+      ]
+    },
+    {
+      "name": "Registrations",
+      "item": [
+        { "name": "GET all", "request": { "method": "GET", "url": "{{baseUrl}}/registrations" } },
+        { "name": "GET by event", "request": { "method": "GET", "url": "{{baseUrl}}/registrations?eventId=1" } },
+        { "name": "GET active-count", "request": { "method": "GET", "url": "{{baseUrl}}/registrations/event/1/active-count" } },
+        { "name": "POST create", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/registrations", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"attendeeName\": \"Attendee 1\",\n  \"attendeeEmail\": \"att1@lnt.example\",\n  \"phone\": \"90000001\",\n  \"sessionSelection\": \"Keynote\"\n}" } } },
+        { "name": "POST over-capacity (expect 409)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/registrations", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"attendeeName\": \"Attendee 6\",\n  \"attendeeEmail\": \"att6@lnt.example\"\n}" } } },
+        { "name": "PUT update", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/registrations/1", "body": { "mode": "raw", "raw": "{\n  \"eventId\": 1,\n  \"attendeeName\": \"Attendee 1 (Updated)\",\n  \"attendeeEmail\": \"att1@lnt.example\"\n}" } } },
+        { "name": "PATCH cancel", "request": { "method": "PATCH", "url": "{{baseUrl}}/registrations/1/cancel" } },
+        { "name": "DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/registrations/1" } }
+      ]
+    }
+  ]
+}
