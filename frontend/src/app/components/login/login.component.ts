@@ -16,7 +16,7 @@ import { IconComponent } from '../shared/icon.component';
         <div class="login-brand"><span class="brand-mark"><app-icon name="layers"></app-icon></span><strong>EventEase</strong></div>
         <div class="section-kicker">BMSCE workspace</div>
         <h1>Welcome back</h1>
-        <p>Sign in to manage campus events and registrations.</p>
+        <p>Sign in to your management or attendee workspace.</p>
         <form (ngSubmit)="submit()" #form="ngForm">
           <label>Username<input class="form-control" name="username" autocomplete="username" [(ngModel)]="username" required></label>
           <label>Password<input class="form-control" name="password" autocomplete="current-password" type="password" [(ngModel)]="password" required></label>
@@ -40,7 +40,7 @@ export class LoginComponent {
     this.busy = true;
     this.error = '';
     this.auth.login(this.username.trim(), this.password).subscribe({
-      next: () => { this.busy = false; this.password = ''; void this.router.navigate(['/dashboard']); },
+      next: user => { this.busy = false; this.password = ''; void this.router.navigate([user.role === 'ATTENDEE' ? '/my-events' : '/dashboard']); },
       error: e => { this.busy = false; this.error = e.message || 'Unable to sign in. Check that the backend is running.'; }
     });
   }

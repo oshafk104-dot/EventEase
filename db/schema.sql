@@ -8,6 +8,7 @@ USE event_ops;
 -- Drop existing objects (safe re-init during development)
 -- ---------------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS attendee_registration;
 DROP TABLE IF EXISTS registration;
 DROP TABLE IF EXISTS session;
 DROP TABLE IF EXISTS speaker;

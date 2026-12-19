@@ -23,20 +23,31 @@ public class AuthController {
     private final PortalSessionService sessions;
     private final byte[] salt = new byte[16];
     private final byte[] passwordHash;
+    private final String studentUsername;
+    private final byte[] studentPasswordHash;
+    private final boolean studentEnabled;
     private final Map<String, Attempt> attempts = new HashMap<>();
 
     public AuthController(@Value("${PORTAL_USERNAME:admin}") String username,
                           @Value("${PORTAL_PASSWORD:BmsceDemo2027!}") String password,
                           @Value("${PORTAL_REQUIRE_CONFIGURED_AUTH:false}") boolean requireConfigured,
+                          @Value("${PORTAL_STUDENT_USERNAME:student}") String studentUsername,
+                          @Value("${PORTAL_STUDENT_PASSWORD:}") String studentPassword,
                           PortalSessionService sessions) {
         if (requireConfigured && ("admin".equals(username) || "BmsceDemo2027!".equals(password)
                 || username.isBlank() || password.length() < 12)) {
             throw new IllegalStateException("Configure a unique PORTAL_USERNAME and PORTAL_PASSWORD (12+ characters).");
         }
         this.username = username;
+        this.studentUsername = studentUsername;
+        if (username.equalsIgnoreCase(studentUsername) || studentUsername.isBlank() || studentUsername.length() > 120) {
+            throw new IllegalStateException("Configure a distinct student username.");
+        }
+        this.studentEnabled = !requireConfigured || (studentPassword.length() >= 12 && !"StudentDemo2027!".equals(studentPassword));
         this.sessions = sessions;
         new SecureRandom().nextBytes(salt);
         this.passwordHash = derive(password);
+        this.studentPasswordHash = derive(studentPassword.isEmpty() ? "StudentDemo2027!" : studentPassword);
     }
 
     public static class Login {
@@ -75,19 +86,23 @@ public class AuthController {
             return ResponseEntity.status(429).body(Map.of("message", "Too many attempts. Try again in five minutes."));
         }
         boolean validLength = input.password != null && input.password.length() <= 256;
+        boolean student = studentEnabled && studentUsername.equals(input.username);
         byte[] candidate = derive(validLength ? input.password : "");
-        boolean valid = MessageDigest.isEqual(passwordHash, candidate)
-                && username.equals(input.username) && validLength;
+        boolean valid = MessageDigest.isEqual(student ? studentPasswordHash : passwordHash, candidate)
+                && (student || username.equals(input.username)) && validLength;
         if (!valid) return ResponseEntity.status(401).body(Map.of("message", "Incorrect username or password."));
         synchronized (this) { attempts.remove(address); }
         sessions.invalidate(request);
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, sessions.create(username))
-                .body(Map.of("username", username));
+        String signedIn = student ? studentUsername : username;
+        String role = student ? "ATTENDEE" : "ADMIN";
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, sessions.create(signedIn, role))
+                .body(Map.of("username", signedIn, "role", role));
     }
 
     @GetMapping("/session")
     public Map<String, Object> session(HttpServletRequest request) {
-        return Map.of("username", sessions.user(request));
+        PortalSessionService.Principal p = sessions.principal(request);
+        return Map.of("username", p.username, "role", p.role);
     }
 
     @PostMapping("/logout")

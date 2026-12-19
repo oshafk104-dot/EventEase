@@ -175,15 +175,14 @@ export class RegistrationListComponent implements OnInit {
   }
 
   exportCsv(): void {
-    const header = ['registrationId', 'eventCode', 'attendeeName', 'attendeeEmail', 'phone', 'sessionSelection', 'registrationDate', 'registrationStatus'];
-    const rows = this.regs.map(r => [
-      r.registrationId, r.event?.eventCode, r.attendeeName, r.attendeeEmail, r.phone, r.sessionSelection, r.registrationDate, r.registrationStatus
-    ]);
-    const csv = [header, ...rows].map(line => line.map(c => `"${c ?? ''}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'registrations.csv'; a.click();
-    URL.revokeObjectURL(url);
+    this.svc.exportCsv(this.eventId, this.status, this.name).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'registrations.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: () => this.errorMsg = 'Could not export registrations.'
+    });
   }
 }

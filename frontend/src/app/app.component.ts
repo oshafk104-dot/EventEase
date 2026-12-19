@@ -17,7 +17,7 @@ import { ThemeService } from './services/theme.service';
         <div class="workspace-topbar">
           <div class="breadcrumbs"><span>Workspace</span><app-icon name="chevron"></app-icon><strong>{{ sectionName }}</strong></div>
           <div class="topbar-actions">
-            <div class="workspace-badge"><span></span> Campus workspace</div>
+            <div class="workspace-badge"><span></span> {{ auth.user()?.role === 'ATTENDEE' ? 'Attendee workspace' : 'Management workspace' }}</div>
             <button class="icon-button" type="button" (click)="theme.toggle()" aria-label="Toggle color theme" [title]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"><app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'"></app-icon></button>
             <button class="account-button" type="button" (click)="signOut()" title="Sign out"><span class="avatar">{{ (auth.user()?.username || 'A').charAt(0).toUpperCase() }}</span><span>{{ auth.user()?.username || 'Account' }}</span><app-icon name="logout"></app-icon></button>
           </div>

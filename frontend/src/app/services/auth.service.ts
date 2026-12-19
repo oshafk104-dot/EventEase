@@ -4,7 +4,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of, tap } from 'rxjs';
 import { API_URL } from '../api-config';
 
-export interface PortalUser { username: string; }
+export interface PortalUser { username: string; role: 'ADMIN' | 'ATTENDEE'; }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -40,7 +40,15 @@ export class AuthService {
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.check().pipe(map(ok => ok || router.createUrlTree(['/login'])));
+  return auth.check().pipe(map(ok => !ok ? router.createUrlTree(['/login']) :
+    auth.user()?.role === 'ADMIN' || router.createUrlTree(['/my-events'])));
+};
+
+export const attendeeGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.check().pipe(map(ok => !ok ? router.createUrlTree(['/login']) :
+    auth.user()?.role === 'ATTENDEE' || router.createUrlTree(['/dashboard'])));
 };
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

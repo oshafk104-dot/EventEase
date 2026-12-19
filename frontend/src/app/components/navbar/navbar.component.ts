@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -18,7 +19,7 @@ import { IconComponent } from '../shared/icon.component';
         </button>
       </div>
       <div class="sidebar-content" [class.is-open]="menuOpen">
-        <div class="nav-caption">Workspace</div>
+        <div class="nav-caption">{{ attendee ? 'Attendee workspace' : 'Workspace' }}</div>
         <nav class="side-nav" aria-label="Main navigation">
           @for (item of links; track item.route) {
             <a [routerLink]="item.route" routerLinkActive="selected" [routerLinkActiveOptions]="{exact: true}" [attr.aria-label]="item.label" [attr.data-label]="item.label" (click)="menuOpen = false">
@@ -28,15 +29,17 @@ import { IconComponent } from '../shared/icon.component';
         </nav>
         <div class="sidebar-footer">
           <span class="footer-mark"><app-icon name="activity"></app-icon></span>
-          <span><strong>Campus workspace</strong><small>Event management</small></span>
+          <span><strong>Campus workspace</strong><small>{{ attendee ? 'Attendee access' : 'Event management' }}</small></span>
         </div>
       </div>
     </aside>
   `
 })
 export class NavbarComponent {
+  private auth = inject(AuthService);
+  get attendee() { return this.auth.user()?.role === 'ATTENDEE'; }
   menuOpen = false;
-  links = [
+  private adminLinks = [
     { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
     { label: 'Events', route: '/events', icon: 'events' },
     { label: 'Venues', route: '/venues', icon: 'venues' },
@@ -44,4 +47,7 @@ export class NavbarComponent {
     { label: 'Sessions', route: '/sessions', icon: 'sessions' },
     { label: 'Registrations', route: '/registrations', icon: 'registrations' }
   ];
+  get links() {
+    return this.attendee ? [{ label: 'My events', route: '/my-events', icon: 'events' }] : this.adminLinks;
+  }
 }

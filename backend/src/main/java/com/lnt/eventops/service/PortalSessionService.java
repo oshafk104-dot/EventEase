@@ -32,24 +32,39 @@ public class PortalSessionService {
     @PostConstruct
     public void initialize() {
         jdbc.execute("CREATE TABLE IF NOT EXISTS portal_session (token_hash CHAR(64) PRIMARY KEY, username VARCHAR(120) NOT NULL, expires_at BIGINT NOT NULL)");
+        Integer roles = jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'portal_session' AND column_name = 'role_name'", Integer.class);
+        if (roles != null && roles == 0) {
+            jdbc.execute("ALTER TABLE portal_session ADD COLUMN role_name VARCHAR(20) NOT NULL DEFAULT 'ADMIN'");
+        }
     }
 
-    public String create(String username) {
+    public String create(String username, String role) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         jdbc.update("DELETE FROM portal_session WHERE expires_at < ?", System.currentTimeMillis());
-        jdbc.update("INSERT INTO portal_session (token_hash, username, expires_at) VALUES (?, ?, ?)",
-                hash(token), username, System.currentTimeMillis() + LIFETIME * 1000L);
+        jdbc.update("INSERT INTO portal_session (token_hash, username, expires_at, role_name) VALUES (?, ?, ?, ?)",
+                hash(token), username, System.currentTimeMillis() + LIFETIME * 1000L, role);
         return cookie(token, LIFETIME);
     }
 
-    public String user(HttpServletRequest request) {
+    public static class Principal {
+        public final String username;
+        public final String role;
+        public Principal(String username, String role) { this.username = username; this.role = role; }
+    }
+
+    public Principal principal(HttpServletRequest request) {
         String token = token(request);
         if (token == null) return null;
-        List<String> users = jdbc.query("SELECT username FROM portal_session WHERE token_hash = ? AND expires_at > ?",
-                (rs, row) -> rs.getString(1), hash(token), System.currentTimeMillis());
+        List<Principal> users = jdbc.query("SELECT username, role_name FROM portal_session WHERE token_hash = ? AND expires_at > ?",
+                (rs, row) -> new Principal(rs.getString(1), rs.getString(2)), hash(token), System.currentTimeMillis());
         return users.isEmpty() ? null : users.get(0);
+    }
+
+    public String user(HttpServletRequest request) {
+        Principal p = principal(request);
+        return p == null ? null : p.username;
     }
 
     public String invalidate(HttpServletRequest request) {

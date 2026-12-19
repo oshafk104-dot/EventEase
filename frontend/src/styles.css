@@ -289,6 +289,32 @@ select option { background: #22262a; color: var(--text); }
   .table { min-width: 650px; }
   .modal-dialog { margin: .7rem; }
 }
+
+.attendee-hero { padding: 1.6rem; border-radius: 14px; background: linear-gradient(115deg,#132744,#204da3); color: #f3f7ff; border: 1px solid #5279bb; }
+.attendee-hero .section-kicker { color: #b7d0ff; }
+.attendee-hero h1 { margin: .35rem 0; font-size: clamp(1.8rem,3vw,2.7rem); }
+.attendee-hero p { color: #d4e3ff; margin: .4rem 0 1rem; }
+.attendee-profile, .attendee-meta, .attendee-card-top, .attendee-dialog-head, .attendee-dialog-actions { display: flex; align-items: center; gap: .6rem; }
+.attendee-profile { width: fit-content; border: 1px solid #8aa9d855; border-radius: 20px; padding: .4rem .7rem; background: #10244288; font-size: .82rem; }
+.attendee-tabs { display: flex; gap: .5rem; margin: 1.2rem 0; border-bottom: 1px solid var(--border); }
+.attendee-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); padding: .75rem .9rem; font-weight: 600; }
+.attendee-tabs button.active { color: var(--accent); border-color: var(--accent); }
+.attendee-toolbar, .attendee-card-top, .attendee-meta, .attendee-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.attendee-toolbar { margin-bottom: 1rem; color: var(--muted); font-size: .82rem; flex-wrap: wrap; }
+.attendee-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 1rem; }
+.attendee-event { padding: 1.1rem; display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.attendee-event h2, .attendee-dialog h2 { font-size: 1.25rem; margin: 0; }
+.attendee-event p, .attendee-dialog p { color: var(--muted); margin: 0; }
+.attendee-card-top small, .attendee-meta, .attendee-session small { color: var(--muted); font-size: .8rem; }
+.attendee-event .attendee-meta { margin-top: auto; flex-wrap: wrap; }
+.attendee-event > button { align-self: flex-start; }
+.attendee-overlay { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1rem; background: #0009; }
+.attendee-dialog { width: min(100%,600px); max-height: 90vh; overflow: auto; padding: 1.4rem; display: grid; gap: .9rem; box-shadow: 0 20px 60px #0005; }
+.attendee-dialog h3 { font-size: 1rem; margin: 0; }
+.attendee-session { padding: .65rem; border: 1px solid var(--border); border-radius: 8px; display: grid; gap: .25rem; }
+.attendee-select { display: grid; gap: .4rem; color: var(--muted); font-size: .85rem; }
+.attendee-dialog-actions { justify-content: flex-end; flex-wrap: wrap; }
+.attendee-notice { color: #46b87c; border: 1px solid #46b87c66; border-radius: 8px; padding: .7rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }

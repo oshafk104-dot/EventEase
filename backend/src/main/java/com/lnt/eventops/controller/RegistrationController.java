@@ -3,6 +3,8 @@ package com.lnt.eventops.controller;
 import com.lnt.eventops.entity.Registration;
 import com.lnt.eventops.payload.RegistrationRequest;
 import com.lnt.eventops.service.RegistrationService;
+import com.lnt.eventops.service.RegistrationCsvService;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +18,19 @@ import java.util.List;
 public class RegistrationController {
 
     private final RegistrationService service;
+    private final RegistrationCsvService csv;
 
-    public RegistrationController(RegistrationService service) {
+    public RegistrationController(RegistrationService service, RegistrationCsvService csv) {
         this.service = service;
+        this.csv = csv;
+    }
+
+    @GetMapping("/export.csv")
+    public ResponseEntity<byte[]> export(@RequestParam(required = false) Long eventId,
+            @RequestParam(required = false) String status, @RequestParam(required = false) String name) {
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .header("Content-Disposition", "attachment; filename=registrations.csv")
+                .body(csv.export(service.search(eventId, status, name)));
     }
 
     @GetMapping

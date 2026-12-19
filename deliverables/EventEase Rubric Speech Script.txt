@@ -1,0 +1,43 @@
+EVENTEASE | OOPS WITH JAVA
+BMS College of Engineering | 2026–2027
+Faculty guide: [Add name]
+
+SLIDE 1 — MEET ANAND (1BM25CS181)
+Good morning. Our project is EventEase, a campus event operations portal. Our team is Meet Anand, Shayan Ibrahim, Manduru Keerti Sri and Mohammad Oshaf Khan. We built it to make campus event planning and registration easier to manage.
+
+SLIDE 2 — MEET ANAND
+Coordinators need to organize events, venues, speakers and sessions while keeping registrations within capacity. Students need a simple way to discover events and manage bookings. We provide separate workspaces for these roles.
+
+LIVE DEMO — MEET LEADS, TEAM SUPPORTS
+1. Start the backend and frontend before class. Sign in as student using the local demo account.
+2. Show Today and Upcoming events. Open an event, review its timetable and register.
+3. Show My registrations. Demonstrate cancellation if useful.
+4. Sign out and sign in as admin. Show the dashboard, Events, Venues, Speakers and Sessions.
+5. Open a session form. Use the same venue and overlapping time as an existing session to demonstrate the validation message.
+6. Show registration filtering, CSV export and the theme toggle.
+Use fictional demo data. Run db/rubric-demo-data.sql after the existing seed scripts to populate Today.
+
+SLIDE 3 — MEET ANAND
+The browser calls Spring Boot REST endpoints. Controllers delegate to Java services that enforce the rules. Spring Data JPA repositories persist entities in MySQL. The Today feed uses a plain JDBC connection and prepared statement. The Upcoming feed uses JPA through the same EventFeed interface.
+
+SLIDE 4 — SHAYAN IBRAHIM (1BM25CS180)
+The Angular interface provides role-aware navigation, search, dialogs and theme switching. We also added a Java Swing companion. Its JFrame and JTable show today's published events after sign-in. It calls the same protected backend and can refresh or sign out.
+
+SLIDE 5 — MANDURU KEERTI SRI (1BM25CS174)
+Our services validate session times, event dates and venue or speaker overlaps. Registration checks the active count against capacity while locking the event. EventFeed has two implementations, TodayJdbcEventFeed and UpcomingJpaEventFeed. The controller calls the selected implementation through the interface.
+
+SLIDE 6 — MOHAMMAD OSHAF KHAN (1BM25CS185)
+MySQL stores related event records and session information. PreparedStatement binds input values for the Today query. The server checks session roles and limits students to their own bookings. Java file I/O writes and reads a temporary CSV for administrator export, then removes the file.
+
+SLIDE 7 — ALL
+The Java and Angular builds passed. Five JUnit tests cover reversed times, venue and speaker clashes, capacity and CSV escaping. The local demo shows the student and administrator workflows. Future work includes individual student accounts, attendance check-in and secure hosted deployment. Thank you. We are ready for questions.
+
+CODE TO OPEN IF ASKED
+backend/src/main/java/com/lnt/eventops/feed/EventFeed.java
+backend/src/main/java/com/lnt/eventops/feed/TodayJdbcEventFeed.java
+backend/src/main/java/com/lnt/eventops/feed/UpcomingJpaEventFeed.java
+backend/src/main/java/com/lnt/eventops/service/SessionService.java
+backend/src/main/java/com/lnt/eventops/service/RegistrationService.java
+backend/src/main/java/com/lnt/eventops/service/RegistrationCsvService.java
+backend/src/test/java/com/lnt/eventops/service/PortalRulesTest.java
+desktop/TodayEventsViewer.java

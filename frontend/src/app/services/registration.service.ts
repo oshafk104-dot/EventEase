@@ -10,6 +10,13 @@ export class RegistrationService {
   private url = `${API_URL}/registrations`;
 
   getAll(): Observable<Registration[]> { return this.http.get<Registration[]>(this.url); }
+  exportCsv(eventId?: number, status?: string, name?: string): Observable<Blob> {
+    let params = new HttpParams();
+    if (eventId) params = params.set('eventId', String(eventId));
+    if (status) params = params.set('status', status);
+    if (name) params = params.set('name', name);
+    return this.http.get(this.url + '/export.csv', { params, responseType: 'blob' });
+  }
 
   search(eventId?: number, status?: string, name?: string): Observable<Registration[]> {
     let params = new HttpParams();

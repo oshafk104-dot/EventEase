@@ -1,4 +1,36 @@
-# Event Operations Portal — LNT Construction (Internal Use)
+# EventEase — Campus Event Operations Portal
+
+## Local demo accounts
+
+Sign in at the portal with either account.
+
+| Workspace | Username | Password |
+|---|---|---|
+| Management | `admin` | `BmsceDemo2027!` |
+| Attendee | `student` | `StudentDemo2027!` |
+
+The attendee workspace shows published events and their timetables. The attendee
+can register, view their own bookings and cancel or rebook them. Management
+retains access to event, venue, speaker, session and registration administration.
+The API enforces these permissions.
+
+The student account is one shared local demo identity. Its bookings belong to
+that account. Separate student accounts and self-service account creation are
+not included. Configure the demo profile and credentials before starting the
+backend using `PORTAL_STUDENT_USERNAME`, `PORTAL_STUDENT_PASSWORD`,
+`PORTAL_STUDENT_NAME` and `PORTAL_STUDENT_EMAIL`. Administrator credentials
+use `PORTAL_USERNAME` and `PORTAL_PASSWORD`.
+
+Restart the backend and frontend after updating the source. The backend creates
+the attendee ownership table and adds the session role column on startup.
+The database account needs permission to create and alter these tables.
+Back up existing data before a production migration.
+
+For hosted use, set `PORTAL_REQUIRE_CONFIGURED_AUTH=true`, provide unique
+administrator credentials and a unique student password of at least 12
+characters, use HTTPS with secure cookies, and configure the allowed origins.
+The attendee login is disabled in this mode until a non-demo password is set.
+Use a managed identity system for real individual student accounts.
 
 A full-stack web application to manage **venues, events, speakers, sessions and
 attendee registrations** for conferences, workshops and internal events. Event
@@ -20,7 +52,7 @@ time clashes and event capacity.
 | **Objective** | A working Angular app that persists validated data in MySQL through Spring Boot REST APIs, demonstrating the full workflow end-to-end. |
 | **Target users** | Event coordinators, venue administrators, speakers and attendees (represented as records). |
 | **In scope** | Scheduling, capacity validation, CRUD for all entities, dashboard reporting. |
-| **Out of scope** | Ticket payment, QR scanning, email campaigns, authentication/security. |
+| **Out of scope** | Ticket payments, QR scanning, email campaigns and individual account provisioning. |
 
 ### Workflow
 1. Create **Venues** (capacity, facilities) and **Speakers**.
@@ -223,4 +255,23 @@ Additional evidence artifacts:
 
 - Database credentials in `application.properties` are for **local development only**.
   Do not commit real secrets. Use environment variables / a secrets manager in production.
-- Authentication, authorization and HTTPS are intentionally out of scope per the brief.
+- Local authentication and role-based authorization are implemented. Configure HTTPS and unique credentials for any hosted deployment.
+
+### Java rubric features
+
+- `EventFeed` has two implementations. `TodayJdbcEventFeed` uses
+  `DriverManager` and a parameterized `PreparedStatement`, while
+  `UpcomingJpaEventFeed` uses Spring Data JPA.
+- Students can browse Today and Upcoming, inspect timetables, register and
+  cancel their own bookings. Administrators can export filtered registrations
+  through the Java CSV file I/O service.
+- To populate the optional fictional Today event, run
+  `db/rubric-demo-data.sql` in MySQL Workbench after the existing seed scripts.
+  The script refreshes the date for its reserved demo event when rerun.
+- Start the Spring Boot backend, then run the Java Swing companion from the
+  repository root with `java desktop/TodayEventsViewer.java` using Java 11 or
+  later. Sign in with the local student or administrator demo account.
+- Run `mvn test` in `backend` for the JUnit rule and CSV tests. Build the web
+  client with `npm run build` in `frontend`.
+- Revised submission materials are in `deliverables/`. Replace the faculty
+  guide placeholder in the report and presentation before submission.

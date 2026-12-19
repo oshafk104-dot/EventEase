@@ -33,9 +33,27 @@ public class PortalAccessFilter extends OncePerRequestFilter {
             reject(response, 403, "Missing portal request header.");
             return;
         }
-        if (!("/api/auth/login".equals(request.getRequestURI()) && "POST".equals(request.getMethod()))) {
-            if (sessions.user(request) == null) {
+        String path = request.getRequestURI();
+        if (!("/api/auth/login".equals(path) && "POST".equals(request.getMethod()))) {
+            PortalSessionService.Principal principal = sessions.principal(request);
+            if (principal == null) {
                 reject(response, 401, "Please sign in to continue.");
+                return;
+            }
+            boolean authPath = ("/api/auth/session".equals(path) && "GET".equals(request.getMethod()))
+                    || ("/api/auth/logout".equals(path) && "POST".equals(request.getMethod()));
+            boolean attendeePath = path.matches("/api/attendee/(profile|events(/[0-9]+/sessions)?|registrations(/[0-9]+/cancel)?)");
+            attendeePath |= "GET".equals(request.getMethod()) && path.matches("/api/event-feed/(today|upcoming|today\\.tsv)");
+            if ("ATTENDEE".equals(principal.role) && !authPath && !attendeePath) {
+                reject(response, 403, "This action requires an administrator.");
+                return;
+            }
+            if ("ADMIN".equals(principal.role) && path.startsWith("/api/attendee/")) {
+                reject(response, 403, "Sign in as an attendee to use this workspace.");
+                return;
+            }
+            if (!"ADMIN".equals(principal.role) && !"ATTENDEE".equals(principal.role)) {
+                reject(response, 403, "Invalid account role.");
                 return;
             }
         }
